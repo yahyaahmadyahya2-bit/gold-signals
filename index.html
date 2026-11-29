@@ -35,18 +35,33 @@
       <div class="label">مفتاح Twelve Data (API key)</div>
       <input id="apiKey" type="password" placeholder="الصق المفتاح هنا" />
 
-      <div class="row"><span class="label">نمط التداول</span>
-        <select id="mode"><option value="scalp">سكالبينغ</option><option value="swing">سوينغ</option></select>
+      <div class="row">
+        <span class="label">نمط التداول</span>
+        <select id="mode">
+          <option value="scalp">سكالبينغ</option>
+          <option value="swing">سوينغ</option>
+        </select>
       </div>
-      <div class="row"><span class="label">الفريم</span>
-        <select id="timeframe"><option value="M5">M5</option><option value="M15">M15</option><option value="H1">H1</option><option value="H4">H4</option></select>
+
+      <div class="row">
+        <span class="label">الفريم</span>
+        <select id="timeframe">
+          <option value="M5">M5</option>
+          <option value="M15">M15</option>
+          <option value="H1">H1</option>
+          <option value="H4">H4</option>
+        </select>
       </div>
 
       <button id="analyze">تحليل الآن</button>
       <button id="monitor" style="background:#8a4fff;">تشغيل المراقبة التلقائية</button>
       <button id="enableAlerts" style="background:#1d9bf0;">تفعيل الإشعارات</button>
+
       <div id="status"></div>
-      <p class="small">الإشعارات تصل فقط والتطبيق مفتوح في Chrome. التطبيق للتحليل فقط ولا يفتح صفقات؛ نفّذها يدويًا من MT5.</p>
+
+      <p class="small">
+        الإشعارات تصل فقط والتطبيق مفتوح في Chrome. التطبيق للتحليل فقط ولا يفتح صفقات؛ نفّذها يدويًا من MT5.
+      </p>
 
       <div class="risk-box">
         <div class="label">رأس المال ($)</div>
