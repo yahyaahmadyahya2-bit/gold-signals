@@ -12,39 +12,49 @@
     h1 { margin: 0; font-size: 20px; }
     main { padding: 16px; max-width: 520px; margin: auto; }
     .card { background: #131f36; border: 1px solid #24365b; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .row { display: flex; justify-content: space-between; gap: 10px; margin: 8px 0; align-items:center; }
+    .row { display: flex; justify-content: space-between; gap: 10px; margin: 8px 0; align-items: center; }
     .label { color: #9db0d0; }
-    .value { font-weight: 700; }
+    .value { font-weight: 700; text-align: left; }
     .buy { color: #26d07c; }
     .sell { color: #ff5d5d; }
     .wait { color: #ffc44d; }
-    button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #2f6fed; color: white; font-size: 16px; font-weight: 700; }
-    .small { font-size: 12px; color: #9db0d0; margin-top: 10px; }
-    select { padding: 8px; border-radius: 8px; border:1px solid #24365b; background:#0b1220; color:#e8eefc; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #2f6fed; color: white; font-size: 16px; font-weight: 700; margin-top: 10px; }
+    .small { font-size: 12px; color: #9db0d0; margin-top: 10px; line-height: 1.6; }
+    select, input { padding: 8px; border-radius: 8px; border: 1px solid #24365b; background: #0b1220; color: #e8eefc; }
+    input { width: 100%; margin-top: 6px; }
+    #status { color: #ffc44d; font-size: 13px; margin-top: 10px; }
   </style>
 </head>
 <body>
   <header><h1>إشارات الذهب XAUUSD</h1></header>
   <main>
     <div class="card">
+      <div class="label">مفتاح Twelve Data (API key)</div>
+      <input id="apiKey" type="password" placeholder="الصق المفتاح هنا" />
+
       <div class="row"><span class="label">نمط التداول</span>
         <select id="mode"><option value="scalp">سكالبينغ</option><option value="swing">سوينغ</option></select>
       </div>
       <div class="row"><span class="label">الفريم</span>
         <select id="timeframe"><option value="M5">M5</option><option value="M15">M15</option><option value="H1">H1</option><option value="H4">H4</option></select>
       </div>
+
       <button id="analyze">تحليل الآن</button>
-      <button id="enableAlerts" style="margin-top:10px; background:#1d9bf0;">تفعيل الإشعارات</button>
-      <p class="small">نسخة تجريبية ببيانات وهمية. لا تفتح صفقات تلقائيًا؛ نفّذها يدويًا من MT5.</p>
+      <button id="monitor" style="background:#8a4fff;">تشغيل المراقبة التلقائية</button>
+      <button id="enableAlerts" style="background:#1d9bf0;">تفعيل الإشعارات</button>
+      <div id="status"></div>
+      <p class="small">الإشعارات تصل فقط والتطبيق مفتوح في Chrome. التطبيق للتحليل فقط ولا يفتح صفقات؛ نفّذها يدويًا من MT5.</p>
     </div>
+
     <div class="card" id="result" style="display:none;">
       <div class="row"><span class="label">الإشارة</span><span class="value" id="signal">—</span></div>
+      <div class="row"><span class="label">آخر شمعة</span><span class="value" id="time">—</span></div>
       <div class="row"><span class="label">السعر الحالي</span><span class="value" id="price">—</span></div>
       <div class="row"><span class="label">نقطة الدخول</span><span class="value" id="entry">—</span></div>
       <div class="row"><span class="label">وقف الخسارة</span><span class="value" id="sl">—</span></div>
       <div class="row"><span class="label">الهدف الأول</span><span class="value" id="tp1">—</span></div>
       <div class="row"><span class="label">الهدف الثاني</span><span class="value" id="tp2">—</span></div>
-      <div class="row"><span class="label">سبب الإشارة</span><span class="value" id="reason">—</span></div>
+      <div class="row"><span class="label">السبب</span><span class="value" id="reason">—</span></div>
     </div>
   </main>
   <script src="app.js"></script>
