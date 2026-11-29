@@ -144,4 +144,157 @@ async function analyze(manual) {
   }
 
   // منع وقف الخسارة القريب جدًا
-  const minimumStop
+  const minimumStop = Math.max(a * 1.5, 3);
+  const stop = Math.max(
+    a * (mode === "scalp" ? 1.2 : 1.8),
+    minimumStop
+  );
+
+  let sl = null;
+  let tp1 = null;
+  let tp2 = null;
+
+  if (signal === "شراء") {
+    sl = price - stop;
+    tp1 = price + stop * 1.5;
+    tp2 = price + stop * 2.5;
+  }
+
+  if (signal === "بيع") {
+    sl = price + stop;
+    tp1 = price - stop * 1.5;
+    tp2 = price - stop * 2.5;
+  }
+
+  lastAnalysis = {
+    signal,
+    entry: signal === "انتظار" ? null : price,
+    sl,
+    tp1,
+    tp2,
+    atr: a,
+    stopDistance: signal === "انتظار" ? null : stop
+  };
+
+  $("result").style.display = "block";
+  $("signal").textContent = signal;
+  $("signal").className = "value " + (
+    signal === "شراء" ? "buy" :
+    signal === "بيع" ? "sell" : "wait"
+  );
+
+  $("time").textContent = last.time;
+  $("price").textContent = fmt(price);
+  $("entry").textContent = signal === "انتظار" ? "—" : fmt(price);
+  $("sl").textContent = fmt(sl);
+  $("tp1").textContent = fmt(tp1);
+  $("tp2").textContent = fmt(tp2);
+  $("atr").textContent = fmt(a);
+  $("slDistance").textContent = signal === "انتظار" ? "—" : fmt(stop);
+  $("reason").textContent = reason;
+
+  setStatus("تم التحديث: " + new Date().toLocaleTimeString("ar"));
+
+  if (signal !== "انتظار" && (manual || signal !== lastSignal)) {
+    notify(
+      "إشارة " + signal + " XAUUSD (" + tf + ")",
+      "دخول: " + fmt(price) +
+      "\nوقف: " + fmt(sl) +
+      "\nهدف 1: " + fmt(tp1) +
+      "\nهدف 2: " + fmt(tp2)
+    );
+  }
+
+  lastSignal = signal;
+}
+
+function calculateRisk() {
+  const result = $("riskResult");
+
+  if (!lastAnalysis || lastAnalysis.signal === "انتظار" || !lastAnalysis.entry || !lastAnalysis.sl) {
+    result.innerHTML = "<p class='warn'>لا توجد إشارة شراء أو بيع حاليًا. اضغط تحليل الآن وانتظر إشارة واضحة.</p>";
+    return;
+  }
+
+  const capital = getNumber("capital", 1000);
+  const riskPercent = getNumber("riskPercent", 1);
+
+  const entry = lastAnalysis.entry;
+  const sl = lastAnalysis.sl;
+  const atrValue = lastAnalysis.atr;
+  const stopDistance = lastAnalysis.stopDistance;
+
+  const riskMoney = capital * riskPercent / 100;
+
+  const minimumStop = Math.max(atrValue * 1.5, 3);
+  const safeStop = Math.max(stopDistance, minimumStop);
+
+  const rawLots = riskMoney / (safeStop * GOLD_CONTRACT_OUNCES);
+  const lots = Math.max(0.01, Math.floor(rawLots * 100) / 100);
+
+  const actualRisk = lots * safeStop * GOLD_CONTRACT_OUNCES;
+
+  let warning = "";
+
+  if (stopDistance < minimumStop) {
+    warning = "<p class='warn'>تحذير: مسافة SL كانت قريبة جدًا، لذلك تم استخدام مسافة آمنة = " +
+      minimumStop.toFixed(2) + " دولار.</p>";
+  }
+
+  result.innerHTML = `
+    <p>المخاطرة المسموحة: <b>$${riskMoney.toFixed(2)}</b></p>
+    <p>مسافة SL المستخدمة: <b>$${safeStop.toFixed(2)}</b></p>
+    <p>حجم اللوت المقترح: <b>${lots.toFixed(2)}</b></p>
+    <p>الخسارة التقريبية عند SL: <b>$${actualRisk.toFixed(2)}</b></p>
+    ${warning}
+    <p class="small">تأكد أن وسيطك يستخدم لوت XAUUSD قياسي = 100 أونصة. لا تدخل إذا كان السبريد واسعًا.</p>
+  `;
+}
+
+async function notify(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  const reg = await navigator.serviceWorker.getRegistration();
+
+  if (reg) {
+    await reg.showNotification(title, { body });
+  } else {
+    new Notification(title, { body });
+  }
+}
+
+$("analyze").addEventListener("click", () => analyze(true));
+
+$("monitor").addEventListener("click", () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+    $("monitor").textContent = "تشغيل المراقبة التلقائية";
+    setStatus("تم إيقاف المراقبة.");
+  } else {
+    analyze(false);
+    timer = setInterval(() => analyze(false), 180000);
+    $("monitor").textContent = "إيقاف المراقبة";
+  }
+});
+
+$("calcRisk").addEventListener("click", calculateRisk);
+
+$("enableAlerts").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    return alert("متصفحك لا يدعم الإشعارات.");
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === "granted") {
+    await navigator.serviceWorker.register("sw.js");
+    alert("تم تفعيل الإشعارات.");
+  } else {
+    alert("لم يتم السماح بالإشعارات.");
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
