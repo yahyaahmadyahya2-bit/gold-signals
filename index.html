@@ -23,6 +23,9 @@
     select, input { padding: 8px; border-radius: 8px; border: 1px solid #24365b; background: #0b1220; color: #e8eefc; }
     input { width: 100%; margin-top: 6px; }
     #status { color: #ffc44d; font-size: 13px; margin-top: 10px; }
+    .risk-box { border-top: 1px solid #24365b; margin-top: 14px; padding-top: 12px; }
+    .warn { color: #ffc44d; font-weight: 700; }
+    .ok { color: #26d07c; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -44,6 +47,17 @@
       <button id="enableAlerts" style="background:#1d9bf0;">تفعيل الإشعارات</button>
       <div id="status"></div>
       <p class="small">الإشعارات تصل فقط والتطبيق مفتوح في Chrome. التطبيق للتحليل فقط ولا يفتح صفقات؛ نفّذها يدويًا من MT5.</p>
+
+      <div class="risk-box">
+        <div class="label">رأس المال ($)</div>
+        <input id="capital" type="number" value="1000" min="1" />
+
+        <div class="label">نسبة المخاطرة لكل صفقة (%)</div>
+        <input id="riskPercent" type="number" value="1" step="0.1" min="0.1" max="5" />
+
+        <button id="calcRisk" style="background:#00a884;">احسب حجم اللوت</button>
+        <div id="riskResult" class="small"></div>
+      </div>
     </div>
 
     <div class="card" id="result" style="display:none;">
@@ -54,6 +68,8 @@
       <div class="row"><span class="label">وقف الخسارة</span><span class="value" id="sl">—</span></div>
       <div class="row"><span class="label">الهدف الأول</span><span class="value" id="tp1">—</span></div>
       <div class="row"><span class="label">الهدف الثاني</span><span class="value" id="tp2">—</span></div>
+      <div class="row"><span class="label">ATR</span><span class="value" id="atr">—</span></div>
+      <div class="row"><span class="label">مسافة SL</span><span class="value" id="slDistance">—</span></div>
       <div class="row"><span class="label">السبب</span><span class="value" id="reason">—</span></div>
     </div>
   </main>
